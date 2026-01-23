@@ -12,9 +12,4 @@ export class MercadoPagoIntegration {
       reference_id: payment.id,
     };
   }
-
-  async getPaymentInfo(_mpPaymentId: string): Promise<any> {
-    this.logger.log(`Mock get payment info ${_mpPaymentId}`);
-    return { id: _mpPaymentId, status: 'approved' };
-  }
 }

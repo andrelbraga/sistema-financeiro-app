@@ -26,7 +26,7 @@ export class PaymentRepository {
       return await this.repo.save(entity);
     } catch (err) {
       if (err instanceof QueryFailedError) {
-        const code = err.driverError?.code ?? err?.code;
+        const code = err.driverError?.code;
         if (code === '23505') {
           throw new ConflictException('Recurso já existe.');
         }
@@ -69,7 +69,7 @@ export class PaymentRepository {
       return this.findOne(id);
     } catch (err) {
       if (err instanceof QueryFailedError) {
-        const code = err.driverError?.code ?? err?.code;
+        const code = err.driverError?.code;
         if (code === '23505') {
           throw new ConflictException('Conflito ao atualizar o pagamento.');
         }

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unsafe-argument */
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Payment } from './entities/payment.entity';
 import { CreatePaymentDto } from './dto/create-payment.dto';
@@ -6,6 +7,7 @@ import { PaymentRepository } from './payment.repository';
 import { MercadoPagoIntegration } from '../integrations/mercadopago/mercado-pago.integration';
 import { PaymentMethodEnum } from './enums/payment-method.enum';
 import { StatusEnum } from './enums/status.enum';
+import { WebhookMercadoPagoDto } from './dto/webhook-mercadopago.dto';
 
 @Injectable()
 export class PaymentService {
@@ -23,7 +25,7 @@ export class PaymentService {
     if (createPaymentDto.paymentMethod === PaymentMethodEnum.CREDIT_CARD) {
       createPaymentDto.status = StatusEnum.PENDING;
       const payment = await this.repository.create(createPaymentDto);
-      const preference = await this.mercadoPago.createPreference(payment as Payment);
+      const preference = await this.mercadoPago.createPreference(payment);
       return { payment, preference };
     }
 
@@ -51,38 +53,32 @@ export class PaymentService {
     return this.repository.update(String(id), updatePaymentDto);
   }
 
-  async handleMercadoPagoWebhook(body: any) {
-    const mpPaymentId = body?.id || body?.data?.id || body?.['data.id'] || body?.payment_id;
+  async handleMercadoPagoWebhook(body: WebhookMercadoPagoDto) {
+    const mpPaymentId = body.reference_id;
 
     let payment = null as any;
 
     if (mpPaymentId) {
-      const info = await this.mercadoPago.getPaymentInfo(String(mpPaymentId));
-      const externalRef = info?.external_reference || info?.externalReference;
-      if (externalRef) {
-        payment = await this.repository.findOne(String(externalRef));
-      }
+      payment = await this.repository.findOne(mpPaymentId);
     }
 
     if (!payment) {
       return null;
     }
 
-    // determine new status from MP info if available
-    let newStatus = StatusEnum.FAIL;
-    let mpStatus = body?.status || undefined;
-    if (!mpStatus && mpPaymentId) {
-      const info = await this.mercadoPago.getPaymentInfo(String(mpPaymentId));
-      mpStatus = info?.status;
-    }
+    const mpStatus = body.status;
+    let newStatus: StatusEnum | undefined;
 
     if (mpStatus) {
       const s = String(mpStatus).toLowerCase();
       if (s === 'approved') newStatus = StatusEnum.PAID;
-      else if (s === 'pending' || s === 'in_process') newStatus = StatusEnum.PENDING;
+      else if (s === 'pending' || s === 'in_process')
+        newStatus = StatusEnum.PENDING;
       else newStatus = StatusEnum.FAIL;
     }
 
-    return this.repository.update(String(payment.id), { status: newStatus } as any);
+    return this.repository.update(String(payment.id), {
+      status: newStatus,
+    } as any);
   }
 }

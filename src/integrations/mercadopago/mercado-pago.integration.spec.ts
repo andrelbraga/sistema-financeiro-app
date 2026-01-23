@@ -19,12 +19,4 @@ describe('MercadoPagoIntegration (mock)', () => {
     expect(pref).toBeDefined();
     expect(pref).toHaveProperty('reference_id', payment.id);
   });
-
-  it('returns mocked payment info', async () => {
-    const mpId = 'mp_test_123';
-    const info = await integration.getPaymentInfo(mpId);
-    expect(info).toBeDefined();
-    expect(info).toHaveProperty('id', mpId);
-    expect(info).toHaveProperty('status');
-  });
 });
