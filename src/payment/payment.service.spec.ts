@@ -4,6 +4,7 @@ import { PaymentService } from './payment.service';
 import { PaymentRepository } from './payment.repository';
 import { PaymentMethodEnum } from './enums/payment-method.enum';
 import { StatusEnum } from './enums/status.enum';
+import { MercadoPagoIntegration } from '../integrations/mercadopago/mercado-pago.integration';
 
 describe('PaymentService', () => {
   let service: PaymentService;
@@ -20,6 +21,7 @@ describe('PaymentService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         PaymentService,
+        MercadoPagoIntegration,
         { provide: PaymentRepository, useValue: repository },
       ],
     }).compile();

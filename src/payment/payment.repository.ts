@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/require-await */
 import {
   Injectable,
   Logger,
@@ -27,7 +28,6 @@ export class PaymentRepository {
       if (err instanceof QueryFailedError) {
         const code = err.driverError?.code ?? err?.code;
         if (code === '23505') {
-          // unique violation
           throw new ConflictException('Recurso já existe.');
         }
       }

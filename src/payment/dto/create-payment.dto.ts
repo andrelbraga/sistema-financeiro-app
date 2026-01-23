@@ -1,5 +1,5 @@
-import { PaymentMethodEnum } from '@/payment/enums/payment-method.enum';
-import { StatusEnum } from '@/payment/enums/status.enum';
+import { PaymentMethodEnum } from '../enums/payment-method.enum';
+import { StatusEnum } from '../enums/status.enum';
 import { IsEnum, IsNumber, IsOptional, IsString, Matches, Min } from 'class-validator';
 import { Type } from 'class-transformer';
 

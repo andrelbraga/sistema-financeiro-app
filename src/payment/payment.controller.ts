@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Put, Param, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Put, Param, Query, HttpCode } from '@nestjs/common';
 import { PaymentService } from './payment.service';
 import { CreatePaymentDto } from './dto/create-payment.dto';
 import { UpdatePaymentDto } from './dto/update-payment.dto';
@@ -28,5 +28,12 @@ export class PaymentController {
   @Put(':id')
   update(@Param('id') id: string, @Body() updatePaymentDto: UpdatePaymentDto) {
     return this.paymentService.update(+id, updatePaymentDto);
+  }
+
+  @Post('mercadopago/webhook')
+  @HttpCode(200)
+  async mercadopagoWebhook(@Body() body: any) {
+    await this.paymentService.handleMercadoPagoWebhook(body);
+    return { ok: true };
   }
 }

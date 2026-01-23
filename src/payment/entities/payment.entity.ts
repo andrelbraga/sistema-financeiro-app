@@ -1,6 +1,6 @@
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
-import { PaymentMethodEnum } from '@/payment/enums/payment-method.enum';
-import { StatusEnum } from '@/payment/enums/status.enum';
+import { PaymentMethodEnum } from '../enums/payment-method.enum';
+import { StatusEnum } from '../enums/status.enum';
 
 @Entity({ name: 'payments' })
 export class Payment {
